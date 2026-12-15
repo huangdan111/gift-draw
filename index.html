@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>抽个礼物</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+  :root{
+    --bg:#FFF7F1;
+    --card:#FFFFFF;
+    --ink:#2B2320;
+    --ink2:#7A6C64;
+    --ink3:#A99C94;
+    --line:#F0E4DA;
+    --red:#E1543C;
+    --red-soft:#FDEEE9;
+    --gold:#C9922F;
+    --gold-soft:#FBF1DC;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+    font-size:15px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{max-width:480px;margin:0 auto;min-height:100vh;padding:0 18px 40px}
+  .topbar{
+    position:sticky;top:0;z-index:20;
+    background:rgba(255,247,241,.92);
+    backdrop-filter:blur(10px);
+    display:flex;align-items:center;gap:10px;
+    padding:14px 0 12px;margin-bottom:6px;
+  }
+  .topbar .back{
+    width:30px;height:30px;border-radius:50%;border:none;background:#fff;
+    color:var(--ink2);font-size:16px;line-height:1;cursor:pointer;
+    box-shadow:0 1px 3px rgba(80,50,30,.08);
+  }
+  .topbar .ttl{font-size:15px;font-weight:500;color:var(--ink)}
+  .hero{padding:26px 0 18px}
+  .hero h1{font-size:27px;line-height:1.35;margin:0 0 12px;font-weight:700;letter-spacing:-.3px}
+  .hero p{margin:0;color:var(--ink2);font-size:14px;line-height:1.75}
+  .card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 2px 10px rgba(120,80,50,.06);margin-bottom:14px}
+  .card h2{font-size:16px;margin:0 0 4px;font-weight:700}
+  .card .hint{font-size:12.5px;color:var(--ink3);margin:0 0 14px}
+  .btn{
+    display:flex;align-items:center;justify-content:center;
+    width:100%;border:none;border-radius:14px;padding:15px 16px;
+    font-size:16px;font-weight:500;font-family:inherit;cursor:pointer;
+    background:var(--red);color:#fff;transition:transform .12s,opacity .2s;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+  .btn.soft{background:var(--red-soft);color:var(--red)}
+  .btn[disabled]{opacity:.4;cursor:not-allowed}
+  .btn+.btn{margin-top:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    border:none;font-family:inherit;font-size:14px;cursor:pointer;
+    padding:9px 16px;border-radius:999px;background:#fff;color:var(--ink2);
+    box-shadow:inset 0 0 0 1px var(--line);transition:.15s;
+  }
+  .chip.on{background:var(--red);color:#fff;box-shadow:none}
+  .chip:active{transform:scale(.96)}
+  .giftgrid{display:flex;flex-wrap:wrap;gap:9px}
+  .gift{
+    display:flex;align-items:center;gap:8px;
+    border:none;font-family:inherit;font-size:13.5px;cursor:pointer;text-align:left;
+    padding:10px 13px;border-radius:12px;background:#fff;color:var(--ink);
+    box-shadow:inset 0 0 0 1px var(--line);
+  }
+  .gift.on{background:var(--red-soft);color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
+  .gift .dot{
+    width:15px;height:15px;border-radius:50%;flex:0 0 auto;
+    box-shadow:inset 0 0 0 1.5px #DCCBBF;display:flex;align-items:center;justify-content:center;
+  }
+  .gift.on .dot{background:var(--red);box-shadow:none;color:#fff;font-size:10px}
+  .gift .price{font-size:11.5px;color:var(--ink3);margin-left:2px}
+  .gift.on .price{color:#D97A66}
+  textarea,input[type=text]{
+    width:100%;border:none;border-radius:12px;padding:12px 14px;font-family:inherit;
+    font-size:14px;background:#FDF9F5;box-shadow:inset 0 0 0 1px var(--line);
+    color:var(--ink);resize:none;line-height:1.6;
+  }
+  textarea:focus,input[type=text]:focus{outline:none;box-shadow:inset 0 0 0 1.5px #E9B7AB}
+  .nums{display:flex;gap:10px;margin:16px 0 4px}
+  .num{flex:1;background:#FDF9F5;border-radius:14px;padding:14px 12px;text-align:center}
+  .num .k{display:block;font-size:11.5px;color:var(--ink3);margin-bottom:4px}
+  .num .v{display:block;font-size:23px;font-weight:700;color:var(--ink);letter-spacing:-.5px}
+  .num .v small{font-size:13px;font-weight:500;margin-right:1px}
+  .warn{background:var(--gold-soft);color:#8A6415;border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.6;margin-top:12px}
+  .warn b{font-weight:700}
+  .ok{background:#EDF6ED;color:#3C6B3C;border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.6;margin-top:12px}
+  /* 抽签页 */
+  .drawwrap{display:flex;flex-direction:column;align-items:center;padding-top:38px;text-align:center}
+  .box{
+    width:170px;height:170px;border-radius:34px;
+    background:linear-gradient(160deg,#FFE3D6,#FFC9B4);
+    display:flex;align-items:center;justify-content:center;
+    font-size:66px;margin:10px 0 26px;cursor:pointer;
+    box-shadow:0 14px 34px rgba(225,84,60,.18);
+    transition:transform .2s;
+    animation:breathe 2.6s ease-in-out infinite;
+  }
+  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+  .box.spin{animation:shake .32s linear infinite}
+  @keyframes shake{0%{transform:rotate(-4deg) scale(.98)}50%{transform:rotate(4deg) scale(1.02)}100%{transform:rotate(-4deg) scale(.98)}}
+  .drawwrap .lead{font-size:16px;font-weight:500;margin:0 0 6px}
+  .drawwrap .sub{font-size:13px;color:var(--ink3);margin:0 0 30px;line-height:1.7}
+  .rolling{font-size:22px;font-weight:700;color:var(--red);min-height:34px;letter-spacing:-.3px}
+  /* 结果页 */
+  .result{text-align:center;padding-top:30px}
+  .result .tag{
+    display:inline-block;font-size:12px;color:var(--gold);background:var(--gold-soft);
+    padding:5px 14px;border-radius:999px;margin-bottom:18px;
+  }
+  .result h2{font-size:28px;margin:0 0 10px;line-height:1.35;letter-spacing:-.5px}
+  .result .worth{font-size:13px;color:var(--ink3);margin:0 0 22px}
+  .msgbox{
+    background:#fff;border-radius:16px;padding:16px 18px;text-align:left;
+    font-size:14px;color:var(--ink2);line-height:1.75;margin-bottom:20px;
+    box-shadow:0 2px 10px rgba(120,80,50,.06);
+  }
+  .msgbox .who{display:block;font-size:11.5px;color:var(--ink3);margin-top:8px}
+  .linkbox{
+    background:#FDF9F5;border-radius:12px;padding:12px 14px;font-size:11.5px;color:var(--ink2);
+    word-break:break-all;line-height:1.6;margin-top:12px;box-shadow:inset 0 0 0 1px var(--line);
+    max-height:96px;overflow:auto;
+  }
+  .row{display:flex;gap:10px;margin-top:12px}
+  .row .btn{margin-top:0}
+  .footnote{font-size:11.5px;color:var(--ink3);text-align:center;line-height:1.8;margin-top:26px}
+  .empty{font-size:13px;color:var(--ink3);padding:14px 0}
+  .sec-label{font-size:12px;color:var(--ink3);margin:0 0 9px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ================= 礼物库 =================
+   结构：[名称, 价格, 标签]
+   标签：甜 / 酒 / 香
+*/
+const LIB = {
+  friend: [
+    ['一杯奶茶券',18,['甜']],['一个盲盒',25,[]],['表情包抱枕',29,[]],['桌面小绿植',35,[]],
+    ['零食大礼包',39,['甜']],['香薰石',45,['香']],['好写的中性笔套装',48,[]],
+    ['一副桌游',68,[]],['精酿啤酒组合',78,['酒']],['挂耳咖啡礼盒',88,[]],['手办景品',98,[]],
+    ['懒人毯',108,[]],['瑜伽垫',118,[]],['保温杯',128,[]],['一千片拼图',138,[]],
+    ['入门机械键盘',168,[]],['香薰礼盒',188,['香']],['露营杯具',218,[]],['电动牙刷',238,[]],
+    ['联名 T 恤',258,[]],['一次剧本杀',288,[]],
+    ['蓝牙耳机',368,[]],['智能手环',428,[]],['Kindle',498,[]],['一双运动鞋',568,[]],
+    ['乐高套装',638,[]],['一次短途旅行',768,[]],
+    ['游戏机',980,[]],['相机',1280,[]]
+  ],
+  lover: [
+    ['一小束雏菊',22,[]],['手写情书加冲洗照片',28,[]],['情侣手机壳',38,[]],['香薰小夜灯',45,['香']],
+    ['一盒车厘子',58,['甜']],['一支口红',88,['香']],['香薰蜡烛',108,['香']],['沐浴露身体乳套装',128,['香']],
+    ['纯棉睡衣',148,[]],['一顿我买单的火锅',168,[]],['一束玫瑰',188,[]],
+    ['香水小样礼盒',218,['香']],['蓝牙小音箱',248,[]],['双人电影加晚餐',268,[]],['手工银饰项链',288,[]],
+    ['野餐露营套装',318,[]],
+    ['香水正装',368,['香']],['轻奢耳饰',428,[]],['无线耳机',498,[]],['拍立得相机',568,[]],
+    ['两日短途旅行',688,[]],['智能手环',788,[]],
+    ['轻奢包',900,[]],['一部新手机',1280,[]],['演唱会门票',1580,[]]
+  ],
+  parent: [
+    ['护手霜',18,[]],['按摩捶',25,[]],['老花镜',29,[]],['足浴包',35,[]],['养生茶',39,[]],['棉袜',45,[]],
+    ['艾灸盒',68,[]],['入门颈椎按摩仪',78,[]],['电动牙刷',88,[]],['羊绒围巾',98,[]],
+    ['厨房小工具',108,[]],['水果礼盒',128,['甜']],
+    ['足浴盆',168,[]],['颈部按摩仪',188,[]],['羽绒马甲',218,[]],['基础体检套餐',258,[]],
+    ['电饭煲',288,[]],['按摩靠垫',328,[]],
+    ['全身按摩仪',468,[]],['入门扫地机器人',588,[]],['空气净化器',688,[]],['羽绒服',788,[]],
+    ['全面体检',980,[]],
+    ['按摩椅',1280,[]],['一部新手机',1680,[]]
+  ],
+  colleague: [
+    ['咖啡券',18,[]],['小蛋糕',22,['甜']],['护手霜',28,[]],['桌面摆件',35,[]],
+    ['笔记本加笔',42,[]],['巧克力',48,['甜']],['星巴克杯',58,[]],['香薰',68,['香']],
+    ['小零食箱',78,['甜']],['一本书',88,[]],['多肉盆栽',98,[]],['桌面加湿器',108,[]]
+  ]
+};
+
+const RELATIONS = [
+  ['friend','朋友','生日、毕业、离职'],
+  ['lover','对象','生日、纪念日'],
+  ['parent','父母','生日、节日'],
+  ['colleague','同事','生日、散伙']
+];
+
+// 节点只是语境：决定卡片怎么说话、默认送给谁，不另建礼物库
+const OCCASIONS = [
+  ['birthday','生日','',        '生日礼物我准备好了，你自己抽，抽到哪个我送哪个'],
+  ['valentine','情人节','lover','情人节不猜了，抽到哪个我送哪个'],
+  ['anniversary','纪念日','lover','又一个纪念日，这次你自己挑'],
+  ['mothers_day','母亲节','parent','妈，今年的礼物我不猜了，你自己抽'],
+  ['fathers_day','父亲节','parent','爸，今年也不猜了，你自己抽']
+];
+function occOf(k){ return OCCASIONS.find(o=>o[0]===k) || OCCASIONS[0]; }
+function relName(k){ const r = RELATIONS.find(x=>x[0]===k); return r ? r[1] : ''; }
+
+const BUDGETS = [
+  [100,'¥100 以内'],
+  [200,'¥100–200'],
+  [400,'¥200–400'],
+  [800,'¥400–800'],
+  [1600,'¥800 以上']
+];
+
+const AVOID = [['甜','不吃甜'],['酒','不喝酒'],['香','香水过敏']];
+
+const EMOJI = ['🎁','🎀','🧸','🍰','🌸','🎂','✨','🎈'];
+
+/* ================= 状态 ================= */
+let S = {
+  view:'home',
+  occ:'birthday',
+  relation:null,
+  budget:null,
+  picks:[],
+  msg:'',
+  allowRedraw:true,
+  pool:null,          // 解码后的池子
+  drawn:null          // 抽中的下标
+};
+const app = document.getElementById('app');
+
+/* ================= 工具 ================= */
+function enc(o){
+  return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/=+$/,'');
+}
+function dec(s){
+  try{
+    const p = s.replace(/-/g,'+').replace(/_/g,'/');
+    return JSON.parse(decodeURIComponent(escape(atob(p))));
+  }catch(e){ return null; }
+}
+function esc(t){
+  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function money(n){ return '¥' + n; }
+
+// 按价格分三档给权重：低 5、中 3、高 2
+function weightsOf(items){
+  const sorted = items.map((it,i)=>i).sort((a,b)=>items[a].p - items[b].p);
+  const n = sorted.length;
+  const w = new Array(n).fill(3);
+  const k1 = Math.ceil(n/3), k2 = Math.ceil(n*2/3);
+  sorted.forEach((idx,rank)=>{
+    w[idx] = n <= 2 ? 1 : (rank < k1 ? 5 : (rank < k2 ? 3 : 2));
+  });
+  return w;
+}
+function stats(items){
+  const w = weightsOf(items);
+  const max = Math.max.apply(null, items.map(i=>i.p));
+  let sw = 0, sp = 0;
+  items.forEach((it,i)=>{ sw += w[i]; sp += it.p * w[i]; });
+  return { worst:max, avg: Math.round(sp/sw), weights:w };
+}
+
+/* ================= 渲染 ================= */
+function render(){
+  if(S.view === 'home') renderHome();
+  else if(S.view === 'build') renderBuild();
+  else if(S.view === 'confirm') renderConfirm();
+  else if(S.view === 'draw') renderDraw();
+  else if(S.view === 'result') renderResult();
+  window.scrollTo(0,0);
+}
+
+/* -------- 首页 -------- */
+function renderHome(){
+  app.innerHTML = `
+    <div class="hero">
+      <h1>我准备了十来样，<br>你抽到哪个我送哪个。</h1>
+      <p>不用再猜对方想要什么。把选择权交出去，把预算锁在心里。</p>
+      <p style="margin-top:6px;font-size:12.5px;opacity:.7">生日 · 情人节 · 纪念日 · 母亲节 · 父亲节，一套池子过一整年</p>
+    </div>
+    <button class="btn" onclick="startBuild()">给对方准备一份</button>
+    <button class="btn ghost" onclick="showHint()" style="margin-top:10px">我收到了一份</button>
+    <div class="footnote">
+      池子里的东西全是你亲自挑的，价格有上限<br>
+      抽签全程不显示清单、不显示件数、不显示价格
+    </div>
+  `;
+}
+function showHint(){
+  alert('收到的那条链接，直接点开就能抽。\n\n如果是别人转发给你的文字，让对方重新发一次链接。');
+}
+
+/* -------- 建池 -------- */
+function startBuild(){
+  S.view='build'; S.occ='birthday'; S.relation=null; S.budget=null; S.picks=[]; S.msg=''; S.allowRedraw=true;
+  render();
+}
+function pickOcc(k){
+  S.occ = k;
+  const d = occOf(k);
+  if(d[2] && S.relation !== d[2]){ S.relation = d[2]; S.picks = []; }
+  render();
+}
+function pickRelation(k){
+  S.relation=k; S.picks=[]; render();
+}
+function pickBudget(v){
+  S.budget=v; S.picks=[]; render();
+}
+function togglePick(name){
+  const i = S.picks.indexOf(name);
+  if(i>=0) S.picks.splice(i,1);
+  else if(S.picks.length>=20) return;
+  else S.picks.push(name);
+  render();
+}
+function itemsFor(){
+  if(!S.relation || !S.budget) return [];
+  return LIB[S.relation]
+    .filter(it=>it[1] <= S.budget)
+    .map(it=>({n:it[0], p:it[1], g:it[2]||[]}));
+}
+function autoFill(){
+  const list = itemsFor();
+  if(!list.length) return;
+  const step = list.length <= 8 ? 1 : Math.floor(list.length/8);
+  const out = [];
+  for(let i=0;i<list.length && out.length<8;i+=Math.max(1,step)) out.push(list[i].n);
+  S.picks = out.slice(0,8);
+  render();
+}
+function renderBuild(){
+  const list = itemsFor();
+  const canNext = S.picks.length >= 3;
+  let html = `
+    <div class="topbar">
+      <button class="back" onclick="goHome()">←</button>
+      <span class="ttl">给对方准备</span>
+    </div>
+
+    <div class="card">
+      <h2>这次是什么由头</h2>
+      <p class="hint">换个节点不换礼物库，变的只是卡片上那句话和默认送给谁</p>
+      <div class="chips">
+        ${OCCASIONS.map(o=>`<button class="chip ${S.occ===o[0]?'on':''}" onclick="pickOcc('${o[0]}')">${o[1]}</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>这份礼物送给谁</h2>
+      <p class="hint">关系决定预算区间，也决定哪些礼物不会让对方有压力</p>
+      <div class="chips">
+        ${RELATIONS.map(r=>`<button class="chip ${S.relation===r[0]?'on':''}" onclick="pickRelation('${r[0]}')">${r[1]}</button>`).join('')}
+      </div>
+    </div>
+  `;
+
+  if(S.relation){
+    html += `
+      <div class="card">
+        <h2>这次最多花多少</h2>
+        <p class="hint">选定之后，下面的清单只会出现这个价位以内的东西</p>
+        <div class="chips">
+          ${BUDGETS.map(b=>`<button class="chip ${S.budget===b[0]?'on':''}" onclick="pickBudget(${b[0]})">${b[1]}</button>`).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  if(S.budget){
+    html += `
+      <div class="card">
+        <h2>挑几样放进池子</h2>
+        <p class="hint">至少 3 样，建议 6 到 10 样；件数越多，对方越猜不到</p>
+        <button class="btn soft" onclick="autoFill()" style="margin-bottom:12px">一键填 8 样</button>
+        <div class="giftgrid">
+          ${list.map(it=>`
+            <button class="gift ${S.picks.indexOf(it.n)>=0?'on':''}" onclick="togglePick('${esc(it.n)}')">
+              <span class="dot">${S.picks.indexOf(it.n)>=0?'✓':''}</span>
+              <span>${esc(it.n)}</span>
+              <span class="price">${money(it.p)}</span>
+            </button>`).join('')}
+        </div>
+        ${list.length ? '' : '<div class="empty">这个价位暂时没有可选礼物，换一档试试</div>'}
+      </div>
+
+      <div class="card">
+        <h2>留一句话</h2>
+        <p class="hint">抽中之后才会显示，别写太多，一句就够</p>
+        <textarea id="msg" rows="3" maxlength="40" placeholder="比如：这半年辛苦你了，抽到啥我都认。" oninput="S.msg=this.value">${esc(S.msg)}</textarea>
+      </div>
+
+      <div class="card">
+        <h2>抽完能不能换</h2>
+        <p class="hint">开一次就锁定，仪式感更强；允许换一次，容错更高</p>
+        <div class="chips">
+          <button class="chip ${S.allowRedraw?'on':''}" onclick="S.allowRedraw=true;render()">允许再抽一次</button>
+          <button class="chip ${!S.allowRedraw?'on':''}" onclick="S.allowRedraw=false;render()">抽完就锁定</button>
+        </div>
+      </div>
+
+      <button class="btn" ${canNext?'':'disabled'} onclick="toConfirm()">
+        ${canNext ? '下一步 · 核对预算' : '至少选 3 样（已选 ' + S.picks.length + ' 样）'}
+      </button>
+    `;
+  }
+
+  app.innerHTML = html;
+}
+function goHome(){ S.view='home'; render(); }
+
+/* -------- 确认页 -------- */
+function toConfirm(){
+  S.view='confirm'; render();
+}
+function currentItems(){
+  return itemsFor().filter(it=>S.picks.indexOf(it.n)>=0);
+}
+function renderConfirm(){
+  const items = currentItems();
+  const st = stats(items);
+  const limit = Math.round(S.budget * 0.7);
+  const overLine = st.avg > limit;
+  const overWorst = st.worst > S.budget;
+
+  app.innerHTML = `
+    <div class="topbar">
+      <button class="back" onclick="S.view='build';render()">←</button>
+      <span class="ttl">核对一下</span>
+    </div>
+
+    <div class="card">
+      <h2>这一池 ${items.length} 样，最贵的 ${money(st.worst)}</h2>
+      <p class="hint">两个数字看一遍，比事后心疼强</p>
+      <div style="margin:10px 0 14px;padding:10px 12px;border-radius:10px;background:var(--soft,#f6f3ee);font-size:13.5px">
+        这份清单是给〔${relName(S.relation)} · ${occOf(S.occ)[1]}〕的，对方看到的是「一份${occOf(S.occ)[1]}清单」
+      </div>
+      <div class="nums">
+        <div class="num">
+          <span class="k">最坏情况</span>
+          <span class="v"><small>¥</small>${st.worst}</span>
+        </div>
+        <div class="num">
+          <span class="k">平均每次</span>
+          <span class="v"><small>¥</small>${st.avg}</span>
+        </div>
+      </div>
+      ${ overWorst
+        ? `<div class="warn"><b>超出预算了。</b>池子里有 ${money(st.worst)} 的东西，超过你设的 ${money(S.budget)}，回去把它换掉。</div>`
+        : ( overLine
+          ? `<div class="warn"><b>平均成本偏高。</b>这次是 ${money(st.avg)}，超过预算七成（${money(limit)}）。如果这个池子会用不止一次，建议把一半换成 ${money(limit)} 以下的。</div>`
+          : `<div class="ok">预算健康：平均 ${money(st.avg)}，最坏 ${money(st.worst)}，都在 ${money(S.budget)} 以内。</div>` )
+      }
+    </div>
+
+    <div class="card">
+      <h2>池子里的东西</h2>
+      <p class="hint">这份清单只有你能看到，对方打开时什么都不会显示</p>
+      <div class="giftgrid">
+        ${items.map(it=>`<span class="gift" style="cursor:default"><span>${esc(it.n)}</span><span class="price">${money(it.p)}</span></span>`).join('')}
+      </div>
+    </div>
+
+    <button class="btn" ${overWorst?'disabled':''} onclick="makeLink()">
+      ${overWorst ? '先调整池子' : '生成链接发给对方'}
+    </button>
+    <div class="footnote">链接里已经装好了整个池子，不经过服务器，谁都看不到<br>换一台手机打开，抽到的结果不会重复</div>
+  `;
+}
+
+/* -------- 生成链接 -------- */
+function makeLink(){
+  const items = currentItems();
+  const payload = {
+    o: S.occ,
+    r: S.relation,
+    b: S.budget,
+    m: S.msg || '',
+    a: S.allowRedraw ? 1 : 0,
+    i: items.map(it=>({n:it.n, p:it.p}))
+  };
+  const code = enc(payload);
+  const base = location.href.split('#')[0];
+  const url = base + '#d=' + code;
+
+  app.innerHTML = `
+    <div class="topbar">
+      <button class="back" onclick="S.view='confirm';render()">←</button>
+      <span class="ttl">链接好了</span>
+    </div>
+
+    <div class="card">
+      <h2>把这条发给对方</h2>
+      <p class="hint">可以配一句：${occOf(S.occ)[3]}</p>
+      <div class="linkbox">${esc(url)}</div>
+      <div class="row">
+        <button class="btn" onclick="copyLink('${code}')">复制链接</button>
+        <button class="btn ghost" onclick="previewPool('${code}')">预览对方看到的</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>发出去之前，确认三件事</h2>
+      <p class="hint"></p>
+      <div style="font-size:13.5px;color:var(--ink2);line-height:2">
+        ① 池子里没有对方过敏或讨厌的东西<br>
+        ② 每一样你都买得到、送得出去<br>
+        ③ 最贵的那个你真的愿意送
+      </div>
+    </div>
+  `;
+  window._lastCode = code;
+}
+function copyLink(code){
+  const url = location.href.split('#')[0] + '#d=' + code;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(
+      ()=>alert('复制好了，去微信发给对方吧'),
+      ()=>fallbackCopy(url)
+    );
+  } else fallbackCopy(url);
+}
+function fallbackCopy(url){
+  const ta = document.createElement('textarea');
+  ta.value = url; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); alert('复制好了，去微信发给对方吧'); }
+  catch(e){ alert('长按上面的链接手动复制'); }
+  document.body.removeChild(ta);
+}
+function previewPool(code){
+  location.hash = 'd=' + code;
+  loadPool(code);
+}
+
+/* -------- 抽签 -------- */
+function loadPool(code){
+  const p = dec(code);
+  if(!p || !p.i || !p.i.length){ alert('这条链接不完整，让对方重新生成一次'); return; }
+  S.pool = p;
+  const saved = localStorage.getItem('draw_' + code);
+  if(saved !== null){
+    S.drawn = parseInt(saved,10);
+    S.view = 'result';
+  } else {
+    S.drawn = null;
+    S.view = 'draw';
+  }
+  render();
+}
+function renderDraw(){
+  const n = S.pool.i.length;
+  app.innerHTML = `
+    <div class="drawwrap">
+      <div class="box" id="box" onclick="doDraw()">🎁</div>
+      <p class="lead">这里有一份为你准备的${occOf(S.pool.o||'birthday')[1]}清单</p>
+      <p class="sub">我看不到你会抽到哪一份<br>抽到哪个，我送哪个</p>
+      <button class="btn" onclick="doDraw()" id="drawbtn">开始抽</button>
+    </div>
+  `;
+}
+function doDraw(){
+  const box = document.getElementById('box');
+  const btn = document.getElementById('drawbtn');
+  if(!box || box.dataset.busy === '1') return;
+  box.dataset.busy = '1';
+  box.classList.add('spin');
+  if(btn) btn.textContent = '抽着……';
+
+  const names = S.pool.i.map(i=>i.n);
+  let t = 0;
+  const timer = setInterval(()=>{
+    box.textContent = EMOJI[Math.floor(Math.random()*EMOJI.length)];
+    t += 120;
+  }, 120);
+
+  setTimeout(()=>{
+    clearInterval(timer);
+    box.classList.remove('spin');
+    const idx = pickIndex(S.pool.i);
+    S.drawn = idx;
+    localStorage.setItem('draw_' + currentCode(), String(idx));
+    S.view = 'result';
+    render();
+  }, 1900);
+}
+function currentCode(){
+  return location.hash.replace(/^#d=/,'');
+}
+// 同价位分层权重抽取，高价位也有机会
+function pickIndex(items){
+  const w = weightsOf(items);
+  const total = w.reduce((a,b)=>a+b,0);
+  let r = Math.random() * total;
+  for(let i=0;i<items.length;i++){
+    r -= w[i];
+    if(r <= 0) return i;
+  }
+  return items.length - 1;
+}
+
+/* -------- 结果 -------- */
+function renderResult(){
+  const item = S.pool.i[S.drawn];
+  const canRedraw = S.pool.a === 1;
+  app.innerHTML = `
+    <div class="result">
+      <span class="tag">${occOf(S.pool.o||'birthday')[1]}，你抽到了</span>
+      <h2>${esc(item.n)}</h2>
+      <p class="worth">这是我提前准备好的其中一样</p>
+      ${ S.pool.m ? `<div class="msgbox">${esc(S.pool.m)}<span class="who">—— 留给你的话</span></div>` : '' }
+      <button class="btn" onclick="acceptGift()">就要这个</button>
+      ${ canRedraw ? `<button class="btn ghost" onclick="redraw()">再抽一次（限同价位）</button>` : '' }
+    </div>
+    <div class="footnote">抽签结果已固定，刷新不会变<br>截图发给对方，让他知道该兑现了</div>
+  `;
+}
+function acceptGift(){
+  alert('好，就这么定了。\n把截图发给他，等他兑现。');
+}
+function redraw(){
+  const items = S.pool.i;
+  const w = weightsOf(items);
+  const cur = w[S.drawn];
+  const same = items.map((it,i)=>({it, i})).filter(o=>w[o.i] === cur && o.i !== S.drawn);
+  if(!same.length){ alert('没有同价位的其他选项了'); return; }
+  const pick = same[Math.floor(Math.random()*same.length)];
+  S.drawn = pick.i;
+  localStorage.setItem('draw_' + currentCode(), String(S.drawn));
+  S.pool.a = 0;
+  render();
+}
+
+/* ================= 启动 ================= */
+(function init(){
+  const h = location.hash;
+  if(h.indexOf('#d=') === 0){
+    loadPool(h.replace('#d=',''));
+  } else {
+    S.view = 'home';
+    render();
+  }
+})();
+
+/* 返回键支持 */
+window.addEventListener('hashchange', ()=>{
+  const h = location.hash;
+  if(h.indexOf('#d=') === 0){
+    loadPool(h.replace('#d=',''));
+  }
+});
+</script>
+</body>
+</html>
