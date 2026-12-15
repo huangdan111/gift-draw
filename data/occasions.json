@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "rules": "fixed=公历固定日；nthWeekday=某月第 n 个周 x；personal=用户自己录入；lunar=农历，需用换算库",
+  "occasions": [
+    {"id":"birthday","name":"生日","type":"personal","order":1,"dateRule":null,"advanceDays":7,"tagline":"生日礼物我准备好了，你自己抽，抽到哪个我送哪个","boostTags":[],"defaultTarget":null},
+    {"id":"valentine","name":"情人节","type":"fixed","order":2,"dateRule":{"type":"fixed","month":2,"day":14},"advanceDays":14,"tagline":"情人节不猜了，抽到哪个我送哪个","boostTags":["romantic","experience"],"defaultTarget":"lover"},
+    {"id":"anniversary","name":"恋爱纪念日","type":"personal","order":3,"dateRule":null,"advanceDays":7,"tagline":"又一个纪念日，这次你自己挑","boostTags":["romantic","experience"],"defaultTarget":"lover"},
+    {"id":"wedding_anniversary","name":"结婚纪念日","type":"personal","order":4,"dateRule":null,"advanceDays":14,"tagline":"第 N 年，还是你先挑","boostTags":["ritual","home"],"defaultTarget":"lover"},
+    {"id":"mothers_day","name":"母亲节","type":"fixed","order":5,"dateRule":{"type":"nthWeekday","month":5,"weekday":0,"nth":2},"advanceDays":14,"tagline":"妈，今年的礼物我不猜了，你自己抽","boostTags":["health","home","relax"],"defaultTarget":"parent"},
+    {"id":"childrens_day","name":"儿童节","type":"fixed","order":6,"dateRule":{"type":"fixed","month":6,"day":1},"advanceDays":10,"tagline":"儿童节，礼物你自己抽","boostTags":["play","growth"],"defaultTarget":null},
+    {"id":"fathers_day","name":"父亲节","type":"fixed","order":7,"dateRule":{"type":"nthWeekday","month":6,"weekday":0,"nth":3},"advanceDays":14,"tagline":"爸，今年也不猜了，你自己抽","boostTags":["health","practical"],"defaultTarget":"parent"},
+    {"id":"christmas","name":"圣诞","type":"fixed","order":8,"dateRule":{"type":"fixed","month":12,"day":25},"advanceDays":10,"tagline":"圣诞礼物，抽到哪个算哪个","boostTags":["fun"],"defaultTarget":null},
+    {"id":"qixi","name":"七夕","type":"lunar","order":9,"dateRule":{"type":"lunar","month":7,"day":7},"advanceDays":14,"tagline":"七夕不猜了，你自己抽","boostTags":["romantic"],"defaultTarget":"lover"}
+  ]
+}
